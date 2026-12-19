@@ -1,0 +1,346 @@
+{
+  "LoadImage": {
+    "ins": [],
+    "outs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ],
+      [
+        "MASK",
+        "MASK"
+      ]
+    ],
+    "widgets": [
+      "image",
+      "upload"
+    ]
+  },
+  "LoadKandinskyImageSR": {
+    "ins": [],
+    "outs": [
+      [
+        "imagesr_model",
+        "KANDINSKY_IMAGESR_MODEL"
+      ]
+    ],
+    "widgets": [
+      "model",
+      "transformer_weights",
+      "compile_vae_decoder",
+      "compile_vae_encoder",
+      "compile_dit",
+      "attention",
+      "accelerate",
+      "taef1"
+    ]
+  },
+  "KandinskyImageSRUpscale": {
+    "ins": [
+      [
+        "imagesr_model",
+        "KANDINSKY_IMAGESR_MODEL"
+      ],
+      [
+        "image",
+        "IMAGE"
+      ]
+    ],
+    "outs": [
+      [
+        "image",
+        "IMAGE"
+      ]
+    ],
+    "widgets": [
+      "scale",
+      "creativity"
+    ]
+  },
+  "KSCompare": {
+    "ins": [
+      [
+        "original",
+        "IMAGE"
+      ],
+      [
+        "restored",
+        "IMAGE"
+      ]
+    ],
+    "outs": [],
+    "widgets": [
+      "label"
+    ]
+  },
+  "SaveImage": {
+    "ins": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ],
+    "outs": [],
+    "widgets": [
+      "filename_prefix"
+    ]
+  },
+  "PreviewImage": {
+    "ins": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ],
+    "outs": [],
+    "widgets": []
+  },
+  "KSLoadClip": {
+    "ins": [],
+    "outs": [
+      [
+        "source_frames",
+        "IMAGE"
+      ],
+      [
+        "frame_rate",
+        "FLOAT"
+      ],
+      [
+        "audio",
+        "AUDIO"
+      ],
+      [
+        "clip_details",
+        "STRING"
+      ]
+    ],
+    "widgets": [
+      "video",
+      "start_seconds",
+      "max_frames"
+    ]
+  },
+  "KSExtractFrame": {
+    "ins": [],
+    "outs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ],
+    "widgets": [
+      "video",
+      "frame_index"
+    ]
+  },
+  "KSCropImages": {
+    "ins": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ],
+    "outs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ],
+    "widgets": [
+      "enabled",
+      "x",
+      "y",
+      "width",
+      "height"
+    ]
+  },
+  "KSResourceGuard": {
+    "ins": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ],
+    "outs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ],
+    "widgets": [
+      "scale"
+    ]
+  },
+  "UNETLoader": {
+    "ins": [],
+    "outs": [
+      [
+        "MODEL",
+        "MODEL"
+      ]
+    ],
+    "widgets": [
+      "unet_name",
+      "weight_dtype"
+    ]
+  },
+  "Kandinsky6SRVAELoader": {
+    "ins": [],
+    "outs": [
+      [
+        "sr_vae",
+        "K6_SR_VAE"
+      ]
+    ],
+    "widgets": [
+      "kvae_checkpoint"
+    ]
+  },
+  "Kandinsky6LatentUpscalerLoader": {
+    "ins": [],
+    "outs": [
+      [
+        "latent_upscaler",
+        "K6_LATENT_UPSCALER"
+      ]
+    ],
+    "widgets": [
+      "latent_upscaler_checkpoint",
+      "target_scale"
+    ]
+  },
+  "Kandinsky6VSRUpscale": {
+    "ins": [
+      [
+        "sr_model",
+        "MODEL"
+      ],
+      [
+        "sr_vae",
+        "K6_SR_VAE"
+      ],
+      [
+        "images",
+        "IMAGE"
+      ],
+      [
+        "latent_upscaler",
+        "K6_LATENT_UPSCALER"
+      ],
+      [
+        "audio",
+        "AUDIO"
+      ]
+    ],
+    "outs": [
+      [
+        "images",
+        "IMAGE"
+      ],
+      [
+        "frame_rate",
+        "FLOAT"
+      ],
+      [
+        "audio",
+        "AUDIO"
+      ]
+    ],
+    "widgets": [
+      "seed",
+      "control_after_generate",
+      "steps",
+      "tiles_batch_size",
+      "scale",
+      "overlap",
+      "frame_rate",
+      "target_resolution",
+      "use_nabla"
+    ]
+  },
+  "KSFramePair": {
+    "ins": [
+      [
+        "original",
+        "IMAGE"
+      ],
+      [
+        "restored",
+        "IMAGE"
+      ]
+    ],
+    "outs": [
+      [
+        "original_frame",
+        "IMAGE"
+      ],
+      [
+        "restored_frame",
+        "IMAGE"
+      ]
+    ],
+    "widgets": [
+      "source_fps",
+      "restored_fps",
+      "frame_index"
+    ]
+  },
+  "KSResizeLike": {
+    "ins": [
+      [
+        "images",
+        "IMAGE"
+      ],
+      [
+        "reference",
+        "IMAGE"
+      ]
+    ],
+    "outs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ],
+    "widgets": []
+  },
+  "KSFrameSheet": {
+    "ins": [
+      [
+        "images",
+        "IMAGE"
+      ]
+    ],
+    "outs": [
+      [
+        "IMAGE",
+        "IMAGE"
+      ]
+    ],
+    "widgets": []
+  },
+  "KSSaveVideo": {
+    "ins": [
+      [
+        "images",
+        "IMAGE"
+      ],
+      [
+        "reference",
+        "IMAGE"
+      ],
+      [
+        "audio",
+        "AUDIO"
+      ]
+    ],
+    "outs": [],
+    "widgets": [
+      "frame_rate",
+      "delivery",
+      "encoding",
+      "label"
+    ]
+  }
+}

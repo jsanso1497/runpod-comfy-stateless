@@ -1,0 +1,62 @@
+{
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "upload_image.png"
+    },
+    "_meta": {
+      "title": "LoadImage"
+    }
+  },
+  "3": {
+    "class_type": "LoadKandinskyImageSR",
+    "inputs": {
+      "model": "/workspace/kandinsky-studio/models/imagesr",
+      "transformer_weights": "",
+      "compile_vae_decoder": false,
+      "compile_vae_encoder": false,
+      "compile_dit": false,
+      "attention": "native",
+      "accelerate": false,
+      "taef1": false
+    },
+    "_meta": {
+      "title": "Original 4B BF16 / full VAE"
+    }
+  },
+  "4": {
+    "class_type": "KandinskyImageSRUpscale",
+    "inputs": {
+      "scale": "x4",
+      "creativity": 1,
+      "imagesr_model": [
+        "3",
+        0
+      ],
+      "image": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KandinskyImageSRUpscale"
+    }
+  },
+  "5": {
+    "class_type": "KSCompare",
+    "inputs": {
+      "label": "Image_4x_Advanced",
+      "original": [
+        "2",
+        0
+      ],
+      "restored": [
+        "4",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSCompare"
+    }
+  }
+}

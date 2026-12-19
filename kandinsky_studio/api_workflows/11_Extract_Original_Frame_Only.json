@@ -1,0 +1,25 @@
+{
+  "2": {
+    "class_type": "KSExtractFrame",
+    "inputs": {
+      "video": "Upload a video first",
+      "frame_index": 0
+    },
+    "_meta": {
+      "title": "KSExtractFrame"
+    }
+  },
+  "3": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "Kandinsky/Original_Frame",
+      "images": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "prepared": "2026-12-19",
+  "status": "source_candidate",
+  "tests_passed": 33,
+  "suites": {
+    "static": 5,
+    "media_cpu": 12,
+    "gateway_and_local_guide": 6,
+    "installer": 10
+  },
+  "docker_build_tested": false,
+  "actual_comfy_imports_tested": false,
+  "cuda_inference_tested": false,
+  "runpod_https_tested": false,
+  "remote_repository_modified": false
+}

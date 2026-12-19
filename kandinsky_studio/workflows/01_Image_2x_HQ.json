@@ -1,0 +1,348 @@
+{
+  "id": "a800f186-f128-5174-813c-c8e52306c893",
+  "revision": 0,
+  "last_node_id": 7,
+  "last_link_id": 8,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        20,
+        20
+      ],
+      "size": [
+        1120,
+        230
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "High-quality 2x image restoration. A 1920x1080 source becomes 3840x2160.\n\n1. Select your original PNG in Load Image.\n2. Run, then use Open saved result on the comparison node. Both full-size PNGs are saved.\n3. Keep creativity low (0 to 2) for likeness.\n\nAI restoration can invent detail. Judge the eyes, mouth, hairline and expression against the original. No face replacement or prompt enhancer is used."
+      ],
+      "title": "READ FIRST"
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [
+        20,
+        280
+      ],
+      "size": [
+        330,
+        360
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2,
+            3,
+            6,
+            7
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "upload_image.png",
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "LoadKandinskyImageSR",
+      "pos": [
+        400,
+        280
+      ],
+      "size": [
+        400,
+        330
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "imagesr_model",
+          "type": "KANDINSKY_IMAGESR_MODEL",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadKandinskyImageSR"
+      },
+      "widgets_values": [
+        "/workspace/kandinsky-studio/models/imagesr",
+        "",
+        false,
+        false,
+        false,
+        "native",
+        false,
+        false
+      ],
+      "title": "Original 4B BF16 / full VAE"
+    },
+    {
+      "id": 4,
+      "type": "KandinskyImageSRUpscale",
+      "pos": [
+        860,
+        280
+      ],
+      "size": [
+        330,
+        180
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "imagesr_model",
+          "type": "KANDINSKY_IMAGESR_MODEL",
+          "link": 1
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            4,
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KandinskyImageSRUpscale"
+      },
+      "widgets_values": [
+        "x2",
+        1
+      ]
+    },
+    {
+      "id": 5,
+      "type": "KSCompare",
+      "pos": [
+        1250,
+        280
+      ],
+      "size": [
+        430,
+        380
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "original",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "restored",
+          "type": "IMAGE",
+          "link": 4
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "KSCompare"
+      },
+      "widgets_values": [
+        "Image_2x_HQ"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "KSResizeLike",
+      "pos": [
+        860,
+        780
+      ],
+      "size": [
+        330,
+        110
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 5
+        },
+        {
+          "name": "reference",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            8
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSResizeLike"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "KSCompare",
+      "pos": [
+        1250,
+        780
+      ],
+      "size": [
+        430,
+        380
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "original",
+          "type": "IMAGE",
+          "link": 7
+        },
+        {
+          "name": "restored",
+          "type": "IMAGE",
+          "link": 8
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "KSCompare"
+      },
+      "widgets_values": [
+        "Image_2x_Downsampled_To_Source"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      3,
+      0,
+      4,
+      0,
+      "KANDINSKY_IMAGESR_MODEL"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      1,
+      "IMAGE"
+    ],
+    [
+      3,
+      2,
+      0,
+      5,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      1,
+      "IMAGE"
+    ],
+    [
+      5,
+      4,
+      0,
+      6,
+      0,
+      "IMAGE"
+    ],
+    [
+      6,
+      2,
+      0,
+      6,
+      1,
+      "IMAGE"
+    ],
+    [
+      7,
+      2,
+      0,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      8,
+      6,
+      0,
+      7,
+      1,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.72,
+      "offset": [
+        30,
+        30
+      ]
+    },
+    "workspace": "Kandinsky Restoration Studio",
+    "version": "1.0.0"
+  },
+  "version": 0.4
+}

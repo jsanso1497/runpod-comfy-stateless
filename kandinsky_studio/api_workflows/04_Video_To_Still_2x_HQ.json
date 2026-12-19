@@ -1,0 +1,186 @@
+{
+  "2": {
+    "class_type": "KSLoadClip",
+    "inputs": {
+      "video": "Upload a video first",
+      "start_seconds": 0.0,
+      "max_frames": 33
+    },
+    "_meta": {
+      "title": "KSLoadClip"
+    }
+  },
+  "3": {
+    "class_type": "KSCropImages",
+    "inputs": {
+      "enabled": false,
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 1080,
+      "images": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSCropImages"
+    }
+  },
+  "4": {
+    "class_type": "KSResourceGuard",
+    "inputs": {
+      "scale": "2x",
+      "images": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSResourceGuard"
+    }
+  },
+  "5": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/transformer/diffusion_pytorch_model.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": {
+      "title": "UNETLoader"
+    }
+  },
+  "6": {
+    "class_type": "Kandinsky6SRVAELoader",
+    "inputs": {
+      "kvae_checkpoint": "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/vae/diffusion_pytorch_model.safetensors"
+    },
+    "_meta": {
+      "title": "Kandinsky6SRVAELoader"
+    }
+  },
+  "7": {
+    "class_type": "Kandinsky6LatentUpscalerLoader",
+    "inputs": {
+      "latent_upscaler_checkpoint": "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/latent_upscaler/diffusion_pytorch_model.safetensors",
+      "target_scale": "2x"
+    },
+    "_meta": {
+      "title": "Kandinsky6LatentUpscalerLoader"
+    }
+  },
+  "8": {
+    "class_type": "Kandinsky6VSRUpscale",
+    "inputs": {
+      "seed": 42,
+      "steps": 2,
+      "tiles_batch_size": 1,
+      "scale": "2x",
+      "overlap": 0.25,
+      "frame_rate": [
+        "2",
+        1
+      ],
+      "target_resolution": "none",
+      "use_nabla": false,
+      "images": [
+        "4",
+        0
+      ],
+      "sr_model": [
+        "5",
+        0
+      ],
+      "sr_vae": [
+        "6",
+        0
+      ],
+      "latent_upscaler": [
+        "7",
+        0
+      ],
+      "audio": [
+        "2",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "VSR 2.0 BF16 / trained 2-step schedule"
+    }
+  },
+  "9": {
+    "class_type": "KSFramePair",
+    "inputs": {
+      "source_fps": [
+        "2",
+        1
+      ],
+      "restored_fps": [
+        "8",
+        1
+      ],
+      "frame_index": 16,
+      "original": [
+        "3",
+        0
+      ],
+      "restored": [
+        "8",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSFramePair"
+    }
+  },
+  "10": {
+    "class_type": "KSCompare",
+    "inputs": {
+      "label": "04_Video_To_Still_2x_HQ",
+      "original": [
+        "9",
+        0
+      ],
+      "restored": [
+        "9",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "KSCompare"
+    }
+  },
+  "11": {
+    "class_type": "KSResizeLike",
+    "inputs": {
+      "images": [
+        "9",
+        1
+      ],
+      "reference": [
+        "9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSResizeLike"
+    }
+  },
+  "12": {
+    "class_type": "KSCompare",
+    "inputs": {
+      "label": "04_Video_To_Still_2x_HQ_Source_Size",
+      "original": [
+        "9",
+        0
+      ],
+      "restored": [
+        "11",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSCompare"
+    }
+  }
+}

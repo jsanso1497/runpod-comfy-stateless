@@ -1,0 +1,785 @@
+{
+  "id": "31caa24f-88d9-5fa2-bd97-480af10267b3",
+  "revision": 0,
+  "last_node_id": 13,
+  "last_link_id": 22,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        20,
+        20
+      ],
+      "size": [
+        1120,
+        300
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "Source-size video delivery: 2x VSR, then ordinary downsampling to the input or crop dimensions. This is NOT native 1x VSR.\n\n1. Upload a video and set start_seconds. Default clip length is 33 frames.\n2. Optional crop is OFF; enable only for a literal region-of-interest crop.\n3. Frame selection is zero-based within the WORKING clip. Use frame_index to choose the still.\n\nWorking FPS is capped at 24, with no AI interpolation. VSR accepts at most 361 frames; start with 33, then try 65 or 121. Audio is trimmed and re-encoded.\n\nAI restoration can invent detail. Judge the eyes, mouth, hairline and expression against the original. No face replacement or prompt enhancer is used."
+      ],
+      "title": "READ FIRST"
+    },
+    {
+      "id": 2,
+      "type": "KSLoadClip",
+      "pos": [
+        20,
+        370
+      ],
+      "size": [
+        340,
+        200
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "source_frames",
+          "type": "IMAGE",
+          "links": [
+            1
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "links": [
+            7,
+            11
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            8
+          ],
+          "slot_index": 2
+        },
+        {
+          "name": "clip_details",
+          "type": "STRING",
+          "links": [],
+          "slot_index": 3
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSLoadClip"
+      },
+      "widgets_values": [
+        "Upload a video first",
+        0.0,
+        33
+      ]
+    },
+    {
+      "id": 3,
+      "type": "KSCropImages",
+      "pos": [
+        20,
+        620
+      ],
+      "size": [
+        340,
+        250
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            2,
+            9,
+            20
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSCropImages"
+      },
+      "widgets_values": [
+        false,
+        0,
+        0,
+        1920,
+        1080
+      ]
+    },
+    {
+      "id": 4,
+      "type": "KSResourceGuard",
+      "pos": [
+        420,
+        370
+      ],
+      "size": [
+        330,
+        110
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            3
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSResourceGuard"
+      },
+      "widgets_values": [
+        "2x"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "UNETLoader",
+      "pos": [
+        420,
+        530
+      ],
+      "size": [
+        420,
+        110
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            4
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/transformer/diffusion_pytorch_model.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "Kandinsky6SRVAELoader",
+      "pos": [
+        420,
+        680
+      ],
+      "size": [
+        420,
+        100
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "sr_vae",
+          "type": "K6_SR_VAE",
+          "links": [
+            5
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Kandinsky6SRVAELoader"
+      },
+      "widgets_values": [
+        "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/vae/diffusion_pytorch_model.safetensors"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "Kandinsky6LatentUpscalerLoader",
+      "pos": [
+        420,
+        820
+      ],
+      "size": [
+        420,
+        125
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "latent_upscaler",
+          "type": "K6_LATENT_UPSCALER",
+          "links": [
+            6
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Kandinsky6LatentUpscalerLoader"
+      },
+      "widgets_values": [
+        "Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers/latent_upscaler/diffusion_pytorch_model.safetensors",
+        "2x"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "Kandinsky6VSRUpscale",
+      "pos": [
+        920,
+        370
+      ],
+      "size": [
+        400,
+        440
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "sr_model",
+          "type": "MODEL",
+          "link": 4
+        },
+        {
+          "name": "sr_vae",
+          "type": "K6_SR_VAE",
+          "link": 5
+        },
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        },
+        {
+          "name": "latent_upscaler",
+          "type": "K6_LATENT_UPSCALER",
+          "link": 6
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 8
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "link": 7,
+          "widget": {
+            "name": "frame_rate"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            10,
+            19
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "links": [
+            12,
+            21
+          ],
+          "slot_index": 1
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            22
+          ],
+          "slot_index": 2
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Kandinsky6VSRUpscale"
+      },
+      "widgets_values": [
+        42,
+        "fixed",
+        2,
+        1,
+        "2x",
+        0.25,
+        24.0,
+        "none",
+        false
+      ],
+      "title": "VSR 2.0 BF16 / trained 2-step schedule"
+    },
+    {
+      "id": 9,
+      "type": "KSFramePair",
+      "pos": [
+        1400,
+        370
+      ],
+      "size": [
+        350,
+        230
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "original",
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "restored",
+          "type": "IMAGE",
+          "link": 10
+        },
+        {
+          "name": "source_fps",
+          "type": "FLOAT",
+          "link": 11,
+          "widget": {
+            "name": "source_fps"
+          }
+        },
+        {
+          "name": "restored_fps",
+          "type": "FLOAT",
+          "link": 12,
+          "widget": {
+            "name": "restored_fps"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "original_frame",
+          "type": "IMAGE",
+          "links": [
+            13,
+            16,
+            17
+          ],
+          "slot_index": 0
+        },
+        {
+          "name": "restored_frame",
+          "type": "IMAGE",
+          "links": [
+            14,
+            15
+          ],
+          "slot_index": 1
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSFramePair"
+      },
+      "widgets_values": [
+        24.0,
+        24.0,
+        16
+      ]
+    },
+    {
+      "id": 10,
+      "type": "KSCompare",
+      "pos": [
+        1830,
+        370
+      ],
+      "size": [
+        450,
+        400
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "original",
+          "type": "IMAGE",
+          "link": 13
+        },
+        {
+          "name": "restored",
+          "type": "IMAGE",
+          "link": 14
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "KSCompare"
+      },
+      "widgets_values": [
+        "05_Video_Restore_Source_Size"
+      ]
+    },
+    {
+      "id": 11,
+      "type": "KSResizeLike",
+      "pos": [
+        1400,
+        720
+      ],
+      "size": [
+        350,
+        100
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 15
+        },
+        {
+          "name": "reference",
+          "type": "IMAGE",
+          "link": 16
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            18
+          ],
+          "slot_index": 0
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSResizeLike"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 12,
+      "type": "KSCompare",
+      "pos": [
+        1830,
+        850
+      ],
+      "size": [
+        450,
+        400
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "original",
+          "type": "IMAGE",
+          "link": 17
+        },
+        {
+          "name": "restored",
+          "type": "IMAGE",
+          "link": 18
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "KSCompare"
+      },
+      "widgets_values": [
+        "05_Video_Restore_Source_Size_Source_Size"
+      ]
+    },
+    {
+      "id": 13,
+      "type": "KSSaveVideo",
+      "pos": [
+        1400,
+        1000
+      ],
+      "size": [
+        350,
+        330
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 19
+        },
+        {
+          "name": "reference",
+          "type": "IMAGE",
+          "link": 20
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 22
+        },
+        {
+          "name": "frame_rate",
+          "type": "FLOAT",
+          "link": 21,
+          "widget": {
+            "name": "frame_rate"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "KSSaveVideo"
+      },
+      "widgets_values": [
+        24.0,
+        "source_size",
+        "h264_mp4",
+        "05_Video_Restore_Source_Size"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      2,
+      0,
+      3,
+      0,
+      "IMAGE"
+    ],
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      0,
+      8,
+      2,
+      "IMAGE"
+    ],
+    [
+      4,
+      5,
+      0,
+      8,
+      0,
+      "MODEL"
+    ],
+    [
+      5,
+      6,
+      0,
+      8,
+      1,
+      "K6_SR_VAE"
+    ],
+    [
+      6,
+      7,
+      0,
+      8,
+      3,
+      "K6_LATENT_UPSCALER"
+    ],
+    [
+      7,
+      2,
+      1,
+      8,
+      5,
+      "FLOAT"
+    ],
+    [
+      8,
+      2,
+      2,
+      8,
+      4,
+      "AUDIO"
+    ],
+    [
+      9,
+      3,
+      0,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      8,
+      0,
+      9,
+      1,
+      "IMAGE"
+    ],
+    [
+      11,
+      2,
+      1,
+      9,
+      2,
+      "FLOAT"
+    ],
+    [
+      12,
+      8,
+      1,
+      9,
+      3,
+      "FLOAT"
+    ],
+    [
+      13,
+      9,
+      0,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      9,
+      1,
+      10,
+      1,
+      "IMAGE"
+    ],
+    [
+      15,
+      9,
+      1,
+      11,
+      0,
+      "IMAGE"
+    ],
+    [
+      16,
+      9,
+      0,
+      11,
+      1,
+      "IMAGE"
+    ],
+    [
+      17,
+      9,
+      0,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      18,
+      11,
+      0,
+      12,
+      1,
+      "IMAGE"
+    ],
+    [
+      19,
+      8,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      20,
+      3,
+      0,
+      13,
+      1,
+      "IMAGE"
+    ],
+    [
+      21,
+      8,
+      1,
+      13,
+      3,
+      "FLOAT"
+    ],
+    [
+      22,
+      8,
+      2,
+      13,
+      2,
+      "AUDIO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.72,
+      "offset": [
+        30,
+        30
+      ]
+    },
+    "workspace": "Kandinsky Restoration Studio",
+    "version": "1.0.0"
+  },
+  "version": 0.4
+}

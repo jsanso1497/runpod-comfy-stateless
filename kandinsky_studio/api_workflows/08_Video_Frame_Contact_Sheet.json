@@ -1,0 +1,38 @@
+{
+  "2": {
+    "class_type": "KSLoadClip",
+    "inputs": {
+      "video": "Upload a video first",
+      "start_seconds": 0.0,
+      "max_frames": 33
+    },
+    "_meta": {
+      "title": "KSLoadClip"
+    }
+  },
+  "3": {
+    "class_type": "KSFrameSheet",
+    "inputs": {
+      "images": [
+        "2",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "KSFrameSheet"
+    }
+  },
+  "4": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "Kandinsky/Frame_Contact_Sheet",
+      "images": [
+        "3",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "SaveImage"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "release": "1.0.0",
+  "reviewed_on": "2026-12-19",
+  "repository_baseline": "962a29a13265c7678272471c306ed4c2e3727a70",
+  "sources": {
+    "comfyui": {
+      "url": "https://github.com/Comfy-Org/ComfyUI.git",
+      "commit": "3345662d7ab15b79fad722a618152b8d3d4dc7a7"
+    },
+    "imagesr": {
+      "url": "https://github.com/kandinskylab/kandinsky-image-sr.git",
+      "commit": "cd9562bdd54d94dd466b81f594f438d4e1d92cd2"
+    },
+    "videosr": {
+      "url": "https://github.com/kandinskylab/kandinsky-video-sr.git",
+      "commit": "45594943c2929538392ca3bf6272621b6dc7740c"
+    }
+  },
+  "models": {
+    "image": {
+      "repo_id": "kandinskylab/Kandinsky-ImageSR-2.0",
+      "revision": "44f95143faaac940723baba66e82ad01e8f0cba7",
+      "directory": "models/imagesr",
+      "allow_patterns": [
+        "model_index.json",
+        "transformer/*",
+        "vae/*",
+        "scheduler/*"
+      ],
+      "precision": "Original 4B BF16 with full VAE"
+    },
+    "video": {
+      "repo_id": "kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+      "revision": "main",
+      "resolve_at_build": true,
+      "directory": "models/diffusion_models/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers",
+      "allow_patterns": [
+        "model_index.json",
+        "transformer/*",
+        "vae/*",
+        "latent_upscaler/*",
+        "scheduler/*"
+      ],
+      "precision": "VSR 2.0 BF16, trained two-step schedule"
+    }
+  },
+  "notes": [
+    "Video model revision is resolved to an immutable SHA during the image build, then reused at every pod start.",
+    "Third-party Python dependencies are resolved within constraints at build time; pip-freeze.txt records the exact environment.",
+    "No quantized weights, text encoders, prompt enhancer or generation models are downloaded."
+  ]
+}

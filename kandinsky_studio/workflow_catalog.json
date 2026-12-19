@@ -1,0 +1,62 @@
+[
+  {
+    "file": "00_Image_Native_Faithful.json",
+    "title": "00 Image Native Faithful",
+    "description": "START HERE for your freeze-frame. Restore at the original pixel dimensions with low creativity."
+  },
+  {
+    "file": "01_Image_2x_HQ.json",
+    "title": "01 Image 2x HQ",
+    "description": "High-quality 2x image restoration. A 1920x1080 source becomes 3840x2160."
+  },
+  {
+    "file": "02_Image_4x_Advanced.json",
+    "title": "02 Image 4x Advanced",
+    "description": "Advanced 4x image restoration. A 1920x1080 source becomes 7680x4320, not 4K. Compare against the 1x and 2x results."
+  },
+  {
+    "file": "03_Image_Compare_Creativity_0_1_2.json",
+    "title": "03 Image Compare Creativity 0 1 2",
+    "description": "Compare three independent low-creativity restorations at the original resolution. Each version starts from the same original, not from a previously enhanced image."
+  },
+  {
+    "file": "04_Video_To_Still_2x_HQ.json",
+    "title": "04 Video To Still 2x HQ",
+    "description": "VIDEO TO STILL: restore a short clip, then select a matching original/restored frame."
+  },
+  {
+    "file": "05_Video_Restore_Source_Size.json",
+    "title": "05 Video Restore Source Size",
+    "description": "Source-size video delivery: 2x VSR, then ordinary downsampling to the input or crop dimensions. This is NOT native 1x VSR."
+  },
+  {
+    "file": "06_Video_2x_HQ.json",
+    "title": "06 Video 2x HQ",
+    "description": "Video 2x restoration. Full-resolution output; start with this short test before increasing clip length."
+  },
+  {
+    "file": "07_Video_4x_Advanced.json",
+    "title": "07 Video 4x Advanced",
+    "description": "Video 4x restoration. Full-resolution output; start with this short test before increasing clip length."
+  },
+  {
+    "file": "08_Video_Frame_Contact_Sheet.json",
+    "title": "08 Video Frame Contact Sheet",
+    "description": "NO AI: inspect a short clip and choose the working frame index for workflows 04 to 07."
+  },
+  {
+    "file": "09_Extract_Frame_And_Restore.json",
+    "title": "09 Extract Frame And Restore",
+    "description": "Extract a zero-based frame directly from the original video, then restore only that frame using ImageSR. This does not use temporal information from adjacent frames."
+  },
+  {
+    "file": "10_Image_Accelerated_4B_Optional.json",
+    "title": "10 Image Accelerated 4B Optional",
+    "description": "OPTIONAL speed comparison with the same original 4B BF16 weights and full VAE. This is not the smaller Flash 2B model. The upstream accelerated path can differ numerically; do not assume it is more faithful."
+  },
+  {
+    "file": "11_Extract_Original_Frame_Only.json",
+    "title": "11 Extract Original Frame Only",
+    "description": "NO AI: save one source frame as a PNG at its original pixel dimensions. frame_index is zero-based in the ORIGINAL video, not the 24 fps working clip."
+  }
+]

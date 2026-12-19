@@ -1,0 +1,106 @@
+name: Build Kandinsky Restoration Studio
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: kandinsky-studio-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate source and all workflow graphs
+        run: python3 kandinsky_studio/checks/check_static.py
+      - name: Make room for the CUDA image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: docker/setup-buildx-action@v3
+      - name: Build locally without publishing
+        uses: docker/build-push-action@v6
+        with:
+          context: ./kandinsky_studio
+          file: ./kandinsky_studio/Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: kandinsky-studio-checked:local
+          provenance: false
+      - name: Test real CPU utilities inside the image
+        run: |
+          docker run --rm --entrypoint python -e OMP_NUM_THREADS=2 kandinsky-studio-checked:local \
+            /opt/kandinsky-studio/checks/check_media.py
+      - name: Start actual ComfyUI through the production authentication gateway
+        run: |
+          mkdir -p kandinsky_studio/reports
+          PASSWORD=$(python3 -c 'import secrets; print(secrets.token_hex(24))')
+          echo "::add-mask::$PASSWORD"
+          echo "COMFY_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name kandinsky-check -p 127.0.0.1:8188:8188 \
+            -e COMFY_PASSWORD="$PASSWORD" -e KS_CPU_TEST=1 -e KS_PREFETCH=none \
+            -e OMP_NUM_THREADS=2 kandinsky-studio-checked:local
+      - name: Installed node schemas, native media, auth and download checks
+        run: |
+          docker exec -e COMFY_PASSWORD="$COMFY_PASSWORD" kandinsky-check \
+            python /opt/kandinsky-studio/checks/check_live.py
+          docker cp kandinsky-check:/workspace/kandinsky-studio/live-check.json kandinsky_studio/reports/live-check.json
+          docker cp kandinsky-check:/opt/kandinsky-studio/resolved-models.json kandinsky_studio/reports/resolved-models.json
+          docker cp kandinsky-check:/opt/kandinsky-studio/pip-freeze.txt kandinsky_studio/reports/pip-freeze.txt
+      - name: Capture diagnostics
+        if: always()
+        run: |
+          mkdir -p kandinsky_studio/reports
+          docker logs kandinsky-check > kandinsky_studio/reports/container.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kandinsky-studio-build-validation
+          path: kandinsky_studio/reports/
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish only after CPU and installed-schema checks pass
+        env:
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          IMAGE="ghcr.io/${REPOSITORY,,}"
+          docker tag kandinsky-studio-checked:local "$IMAGE:kandinsky-studio-$COMMIT"
+          docker tag kandinsky-studio-checked:local "$IMAGE:kandinsky-studio-bf16"
+          docker push "$IMAGE:kandinsky-studio-$COMMIT"
+          docker push "$IMAGE:kandinsky-studio-bf16"
+          REF=$(docker image inspect "$IMAGE:kandinsky-studio-$COMMIT" --format '{{index .RepoDigests 0}}')
+          test -n "$REF"
+          printf '%s\n' "$REF" > kandinsky-studio-image-reference.txt
+          {
+            echo '## Kandinsky Restoration Studio'
+            echo 'Use this exact image in RunPod:'
+            echo '```text'
+            echo "$REF"
+            echo '```'
+            echo 'A100 80GB. Prefer 128GB+ system RAM. HTTP 8188 only. Leave start command blank.'
+            echo 'COMFY_PASSWORD = your comfy_password RunPod secret. Username: workbench.'
+            echo 'KS_PREFETCH=both. Models and media persist under /workspace/kandinsky-studio.'
+            echo 'Open 00_Kandinsky_Studio_v1.0.0 in the ComfyUI Workflows browser.'
+            echo 'Start with 00_Image_Native_Faithful or 04_Video_To_Still_2x_HQ.'
+            echo 'Installed-node, CPU media and HTTP authentication checks passed.'
+            echo 'CUDA inference, A100 memory limits, face fidelity and RunPod external routing remain unverified by this CPU build.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kandinsky-studio-runpod-reference
+          path: |
+            kandinsky-studio-image-reference.txt
+            KANDINSKY_STUDIO_START_HERE.md
+      - name: Remove the test container
+        if: always()
+        run: docker rm -f kandinsky-check || true

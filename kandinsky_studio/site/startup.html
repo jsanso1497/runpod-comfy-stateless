@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kandinsky Studio startup</title>
+<style>body{background:#101821;color:#e9f0f5;font:17px/1.6 system-ui;margin:0}main{max-width:760px;margin:8vh auto;padding:24px}h1{font-size:32px}a{color:#8cd8e4}.box{padding:24px;background:#1a2835;border-radius:12px}small{color:#b6c7d4}</style></head><body><main>
+<p>KANDINSKY RESTORATION STUDIO</p><h1>Workspace status</h1><div class="box"><strong id="state">Checking startup</strong><p id="message">The model download and ComfyUI startup can be monitored here.</p></div>
+<p><a href="/startup.log" target="_blank">Download log</a> &nbsp; <a href="/studio/">Workflow guide</a> &nbsp; <a href="/">Open ComfyUI</a></p>
+<small>Model files are stored on your /workspace volume. This page never asks for a Hugging Face token.</small></main>
+<script>async function check(){try{const r=await fetch('/status.json',{cache:'no-store'});if(!r.ok)return;const s=await r.json();document.querySelector('#state').textContent=s.state;document.querySelector('#message').textContent=s.message;if(s.state==='ready')location.replace('/');}catch(e){}}check();setInterval(check,5000);</script></body></html>
