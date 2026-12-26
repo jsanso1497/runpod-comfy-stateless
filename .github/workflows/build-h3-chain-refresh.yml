@@ -1,0 +1,128 @@
+name: Build H3 Swap Chain Refresh
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: h3-swap-chain-refresh
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the refresh code without models
+        run: python3 -m unittest discover -s h3_chain_refresh/tests -v
+      - name: Prepare an isolated copy of the reviewed H3 source
+        run: |
+          mkdir -p h3-chain-refresh-reports
+          python3 h3_chain_refresh/build_context.py --repo "$GITHUB_WORKSPACE" \
+            --output "$RUNNER_TEMP/h3-chain-refresh-context" \
+            | tee h3-chain-refresh-reports/source-preparation.json
+      - name: Install CPU test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install pytest numpy pillow requests huggingface_hub aiohttp filelock
+      - name: Run inherited integration tests against the refreshed source
+        working-directory: ${{ runner.temp }}/h3-chain-refresh-context
+        run: |
+          python3 -m pytest -q tests
+          python3 -m compileall -q swapkit custom_nodes
+      - name: Reclaim space for the CUDA image
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          df -h
+      - uses: docker/setup-buildx-action@v3
+      - name: Build locally, without publishing
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ runner.temp }}/h3-chain-refresh-context
+          file: ${{ runner.temp }}/h3-chain-refresh-context/Dockerfile.economy
+          platforms: linux/amd64
+          load: true
+          push: false
+          build-args: |
+            H3_BUILD_PROFILE=bf16_economy
+          tags: h3-chain-refresh-check:local
+          provenance: false
+      - name: Check actual installed ComfyUI and Relay socket contracts
+        run: |
+          docker run --rm --entrypoint python \
+            -v "$PWD/h3-chain-refresh-reports:/checks" \
+            h3-chain-refresh-check:local -m swapkit.chain_refresh_check \
+            --schema --report /checks/installed-schema.json
+      - name: Check actual PyAV source timing, audio and 16-bit history
+        run: |
+          docker run --rm --entrypoint python \
+            -v "$PWD/h3-chain-refresh-reports:/checks" \
+            h3-chain-refresh-check:local -m swapkit.chain_refresh_check \
+            --media --report /checks/media-regression.json
+      - name: Check Open workflow and restart recovery
+        run: |
+          set -o pipefail
+          docker run --rm --entrypoint python h3-chain-refresh-check:local \
+            -m swapkit.user_path_smoke | tee h3-chain-refresh-reports/workflow-recovery.log
+      - name: Check the existing tiny preview decoder
+        run: |
+          set -o pipefail
+          docker run --rm --entrypoint python h3-chain-refresh-check:local \
+            -m swapkit.preview_assets --smoke | tee h3-chain-refresh-reports/tiny-preview.log
+      - name: Export exact provenance and generated workflow files
+        run: |
+          CID=$(docker create h3-chain-refresh-check:local)
+          trap 'docker rm -f "$CID" >/dev/null 2>&1 || true' EXIT
+          for NAME in pins.json build-provenance.json assets.lock.json precision-profile.json \
+            workflow-provenance.json chain-refresh-source.json chain-refresh-build.json workflows licenses; do
+            docker cp "$CID:/opt/h3-swap/$NAME" h3-chain-refresh-reports/
+          done
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish only after every required check passes
+        env:
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          IMAGE="ghcr.io/${REPOSITORY,,}"
+          UNIQUE="$IMAGE:h3-swap-chain-refresh-$COMMIT"
+          docker tag h3-chain-refresh-check:local "$UNIQUE"
+          docker tag h3-chain-refresh-check:local "$IMAGE:h3-swap-chain-refresh"
+          docker push "$UNIQUE"
+          docker push "$IMAGE:h3-swap-chain-refresh"
+          REF=$(docker image inspect "$UNIQUE" --format '{{index .RepoDigests 0}}')
+          test -n "$REF"
+          printf '%s\n' "$REF" > h3-chain-refresh-reports/image-reference.txt
+          {
+            echo '## H3 Swap Chain Refresh 2026-12-25.1'
+            echo 'Use this exact container image in RunPod:'
+            echo '```text'
+            echo "$REF"
+            echo '```'
+            echo 'A100 SXM 80GB. Keep the existing BF16 economy volume and environment.'
+            echo 'HTTP 8188 only. Leave start command and entrypoint overrides blank.'
+            echo 'Login: workbench. Password variable: WB_PASSWORD.'
+            echo 'Open H3_Character_Replacement_2026-12-25.1_ECONOMY.'
+            echo 'Start with 00_START_HERE_Swap_Preview, then 01_Auto_Independent_Chunks.'
+            echo 'Use 02_Continuation_Chain_Review for the separate 18-frame history path.'
+            echo 'Use a NEW run name. Finish old incomplete runs with their original image.'
+            echo 'CPU gates passed. CUDA inference, A100 fit and visual quality are NOT certified.'
+            echo 'Existing H3 image tags and all other workspaces were left unchanged.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload build results, including failure diagnostics already produced
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h3-swap-chain-refresh-build
+          path: h3-chain-refresh-reports/
+          if-no-files-found: warn

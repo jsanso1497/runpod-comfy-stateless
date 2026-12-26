@@ -1,0 +1,43 @@
+{
+  "prepared_on": "2026-12-25",
+  "status": "Source candidate; not GPU-certified",
+  "local_unit_tests": {
+    "passed": 25,
+    "failed": 0,
+    "scope": "Synthetic source transforms, archive safety, resume guards, shortcut graphs and schema-check logic"
+  },
+  "local_installer_tests": {
+    "passed": 10,
+    "failed": 0,
+    "scope": "Offline check/apply, idempotence, conflicting files, file/directory symlinks, parent-file conflicts, interrupted-write cleanup, edited-file rollback refusal and preservation of identical preexisting files"
+  },
+  "not_run_locally": [
+    "Full baseline Git archive/build",
+    "Inherited complete test suite",
+    "Docker",
+    "Actual ComfyUI startup",
+    "PyAV 17 media tests",
+    "CUDA inference",
+    "A100 peak memory",
+    "Visual identity and seam review",
+    "External RunPod authentication"
+  ],
+  "build_gates_configured": [
+    "Local overlay unit tests",
+    "Inherited integration tests",
+    "Pinned dependency and native recipe assertions",
+    "Actual installed Relay socket checks",
+    "16-bit history and source/audio PyAV regression",
+    "Open workflow and restart recovery",
+    "Tiny preview decoder"
+  ],
+  "remote_repository_changed": false,
+  "image_built_or_published_here": false,
+  "local_total_tests_passed": 35,
+  "additional_checks": {
+    "python_source_ast": "passed",
+    "github_action_yaml": "passed",
+    "manual_dispatch_only": true,
+    "artifact_payload_hashes": "passed"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "prepared_on": "2026-12-25",
+  "user_repository": "jsanso1497/runpod-comfy-stateless",
+  "user_repository_commit": "23b17203b012130f41e5d29a0e73cb024f0dded4",
+  "character_swap_tree": "14dcd6ce0bb1d09af0f870f348be9a014bdcb2e4",
+  "previous_relay_commit": "e2a7665b6eb8ea37a88c0de2c9c6b69a8f7c9220",
+  "updated_relay": {
+    "repository": "https://github.com/akatz-ai/h3-relay",
+    "commit": "8ff1f1319fe3232a262f4437beca4d2320af2301",
+    "version": "2.0.4",
+    "commit_date": "2026-12-19",
+    "inspected_files": ["pyproject.toml", "docs/toolkit-v2.md", "h3_relay/history_files.py", "h3_relay/portable_video.py"],
+    "portable_video_git_blob": "e5d18dd727c9d1f03cc108f58fd07e819a711f9b"
+  },
+  "pyav": {
+    "version": "17.0.0",
+    "source": "https://pypi.org/project/av/17.0.0/",
+    "reason": "Pinned implementation meeting Relay 2.0.4's declared av>=17.0.0 dependency; not a claim of latest PyAV."
+  },
+  "unchanged": {
+    "comfy_commit": "79be670e2d9be63e238785af307369d2b9039ed1",
+    "frontend": "1.53.6",
+    "profile": "bf16_economy",
+    "sampler": "er_sde",
+    "scheduler": "normal",
+    "steps": 8,
+    "cfg": 1,
+    "history_frames": 18
+  },
+  "scope": "Integration refresh only; no Geiru or CodecOPSD implementation and no GPU benchmark."
+}
