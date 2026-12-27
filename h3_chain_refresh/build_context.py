@@ -106,6 +106,44 @@ def transform_tree(root: Path, bundle: Path = HERE) -> dict:
     req.write_text(req.read_text().rstrip() + "\n# Relay 2.0.4 in-process media runtime.\nav==" + PYAV + "\n")
     patch_once(root / "swapkit/config.py", 'RELEASE = "2026-11-02.2"',
                'RELEASE = "' + RELEASE + '"')
+    # Fresh volumes do not yet have h3-swap/. Create the full log path before
+    # opening the HTTP gateway, so a filesystem error cannot leak its session.
+    patch_once(root / "swapkit/runtime.py",
+               '    app=make_app(os.environ.get("WB_PASSWORD",""),status)\n'
+               '    runner=web.AppRunner(app);await runner.setup();await web.TCPSite(runner,"0.0.0.0",8188).start()\n'
+               '    logdir=root/"h3-swap/logs";logdir.mkdir(exist_ok=True)\n',
+               '    logdir=root/"h3-swap/logs";logdir.mkdir(parents=True,exist_ok=True)\n'
+               '    app=make_app(os.environ.get("WB_PASSWORD",""),status)\n'
+               '    runner=web.AppRunner(app);await runner.setup();await web.TCPSite(runner,"0.0.0.0",8188).start()\n')
+    startup_test = root / "tests/test_chain_refresh_startup.py"
+    if startup_test.exists():
+        raise ValueError("Startup regression test would overwrite an existing test")
+    startup_test.write_text('''"""Exercise actual pre-gateway runtime initialization without weights or CUDA."""
+import asyncio
+import pytest
+
+
+def test_fresh_and_existing_workspace_startup(tmp_path, monkeypatch):
+    from swapkit import runtime
+    workspace = tmp_path / "workspace"
+    monkeypatch.setenv("H3_SWAP_DATA", str(workspace))
+    monkeypatch.setenv("H3_SWAP_VARIANTS", "akatz")
+    monkeypatch.setenv("WB_AUTH_MODE", "basic")
+    monkeypatch.setenv("WB_PASSWORD", "local-test-password-only")
+    monkeypatch.setenv("H3_SWAP_SAVE_METADATA", "1")
+    logdir = workspace / "h3-swap" / "logs"
+    class GatewayReached(Exception):
+        pass
+    def gateway(password, status):
+        assert logdir.is_dir(), "Initialize log parents before starting gateway"
+        raise GatewayReached
+    monkeypatch.setattr(runtime, "make_app", gateway)
+    assert not workspace.exists()
+    for _ in range(2):
+        with pytest.raises(GatewayReached):
+            asyncio.run(runtime.main_async())
+    assert logdir.is_dir()
+''', encoding="utf-8")
     economy = root / "swapkit/economy_batch.py"
     patch_once(economy, "from .recovery import SIMPLE_PROMPT\n",
                "from .recovery import SIMPLE_PROMPT\n"

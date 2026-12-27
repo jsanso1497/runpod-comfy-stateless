@@ -32,6 +32,14 @@ check = module("refresh_test_runtime.chain_refresh_check", BASE / "runtime/chain
 def fixture(root):
     (root / "swapkit").mkdir(parents=True)
     (root / "workflows").mkdir()
+    (root / "tests").mkdir()
+    (root / "swapkit/runtime.py").write_text(
+        'import os\n'
+        'async def main_async(root):\n'
+        '    status={}\n'
+        '    app=make_app(os.environ.get("WB_PASSWORD",""),status)\n'
+        '    runner=web.AppRunner(app);await runner.setup();await web.TCPSite(runner,"0.0.0.0",8188).start()\n'
+        '    logdir=root/"h3-swap/logs";logdir.mkdir(exist_ok=True)\n')
     (root / "pins.json").write_text(json.dumps({"release": "2026-10-22.1",
         "comfy": {"commit": "79be670e2d9be63e238785af307369d2b9039ed1"},
         "relay": {"commit": build.OLD_RELAY}}))
@@ -93,6 +101,29 @@ class SourceTests(unittest.TestCase):
                             lines.index(copy_receipt))
             self.assertLess(lines.index(copy_receipt),
                             lines.index("RUN python -m swapkit.chain_refresh --finalize"))
+
+    def test_fresh_workspace_log_init_before_gateway(self):
+        import asyncio
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); fixture(root)
+            build.transform_tree(root)
+            workspace = root / "empty-workspace"; workspace.mkdir()
+            logdir = workspace / "h3-swap/logs"
+            self.assertFalse(logdir.exists())
+            class GatewayReached(Exception):
+                pass
+            def gateway(password, status):
+                self.assertTrue(logdir.is_dir())
+                raise GatewayReached
+            namespace = {"make_app": gateway}
+            source = (root / "swapkit/runtime.py").read_text()
+            exec(compile(source, "runtime.py", "exec"), namespace)
+            for _ in range(2):
+                with self.assertRaises(GatewayReached):
+                    asyncio.run(namespace["main_async"](workspace))
+            staged_test = root / "tests/test_chain_refresh_startup.py"
+            compile(staged_test.read_text(), str(staged_test), "exec")
+            self.assertIn("runtime.main_async()", staged_test.read_text())
 
     def test_resume_guard_precedes_client_creation(self):
         with tempfile.TemporaryDirectory() as d:
