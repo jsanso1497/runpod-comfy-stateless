@@ -122,8 +122,12 @@ def transform_tree(root: Path, bundle: Path = HERE) -> dict:
             raise ValueError("Refresh module would overwrite an existing source module")
         shutil.copyfile(bundle / "runtime" / filename, target)
     docker = root / "Dockerfile.economy"
+    # Keep the preparation receipt in the image for the required CI export.
+    # A file in the build context is not included unless the Dockerfile copies it.
     patch_once(docker, "RUN python -m swapkit.build\n",
-               "RUN python -m swapkit.build\nRUN python -m swapkit.chain_refresh --finalize\n")
+               "RUN python -m swapkit.build\n"
+               "COPY chain-refresh-source.json /opt/h3-swap/chain-refresh-source.json\n"
+               "RUN python -m swapkit.chain_refresh --finalize\n")
     patch_once(docker, "ENV H3_SWAP_PROMPT_ASSIST=0 H3_SWAP_FILES_BACKEND=builtin H3_SWAP_VARIANTS=akatz\n",
                "RUN python -m swapkit.chain_refresh_check --static\n"
                "ENV H3_SWAP_PROMPT_ASSIST=0 H3_SWAP_FILES_BACKEND=builtin H3_SWAP_VARIANTS=akatz\n")

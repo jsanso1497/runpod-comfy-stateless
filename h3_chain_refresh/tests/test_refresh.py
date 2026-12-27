@@ -77,6 +77,23 @@ class SourceTests(unittest.TestCase):
             self.assertIn("--static", (root / "Dockerfile.economy").read_text())
             self.assertFalse(receipt["gpu_validated"])
 
+    def test_source_receipt_is_copied_into_image_before_finalize(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); fixture(root)
+            receipt = build.transform_tree(root)
+            saved = json.loads((root / "chain-refresh-source.json").read_text())
+            self.assertEqual(saved, receipt)
+            lines = (root / "Dockerfile.economy").read_text().splitlines()
+            copy_receipt = (
+                "COPY chain-refresh-source.json "
+                "/opt/h3-swap/chain-refresh-source.json"
+            )
+            self.assertEqual(lines.count(copy_receipt), 1)
+            self.assertLess(lines.index("RUN python -m swapkit.build"),
+                            lines.index(copy_receipt))
+            self.assertLess(lines.index(copy_receipt),
+                            lines.index("RUN python -m swapkit.chain_refresh --finalize"))
+
     def test_resume_guard_precedes_client_creation(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d); fixture(root); build.transform_tree(root)
