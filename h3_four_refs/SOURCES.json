@@ -1,0 +1,21 @@
+{
+  "prepared": "2026-12-27",
+  "working_base_commit": "b7771295cad85a07e0db7e87afbc2adbbb21295b",
+  "base_image_tag": "ghcr.io/jsanso1497/runpod-comfy-stateless:h3-swap-chain-refresh-b7771295cad85a07e0db7e87afbc2adbbb21295b",
+  "base_digest_policy": "Resolved by the build action before Docker build; exact installed source hashes checked before edits.",
+  "sources": [
+    {
+      "url": "https://github.com/jsanso1497/runpod-comfy-stateless/blob/b7771295cad85a07e0db7e87afbc2adbbb21295b/h3_character_swap/swapkit/disk_chain.py",
+      "git_blob": "127988c0a310265913d52d38b67c7a8a6b5cf6cc",
+      "purpose": "Preserved disk-backed controller and 18-frame continuation; original source fixture is hash-verified."
+    },
+    {
+      "url": "https://github.com/Comfy-Org/ComfyUI/blob/79be670e2d9be63e238785af307369d2b9039ed1/comfy_extras/nodes_minimax_h3.py",
+      "git_blob": "1ad3c6a4095fdcb756d6222f08ba589452b72091",
+      "purpose": "Native separate image slots and both text/visual reference conditioning paths."
+    }
+  ],
+  "new_reference_contract": "face-plus-three-additional-v1",
+  "new_model_weights": false,
+  "gpu_validated": false
+}

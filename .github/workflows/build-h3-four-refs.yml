@@ -1,0 +1,136 @@
+name: Build H3 Four Reference Chain
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+concurrency:
+  group: h3-four-reference-chain
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test reference roles, snapshots, retries and workflow recovery
+        run: |
+          set -euo pipefail
+          mkdir -p h3-four-refs-reports
+          python3 -m pip install 'pillow>=10,<14'
+          python3 -m unittest discover -s h3_four_refs/tests -v 2>&1 | tee h3-four-refs-reports/unit-tests.log
+          python3 -m compileall -q h3_four_refs
+      - name: Reclaim space for the inherited CUDA image
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          df -h /
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Resolve the user-tested startup-fix image to an immutable digest
+        id: base
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          IMAGE="ghcr.io/${REPOSITORY,,}"
+          BASE="$IMAGE:h3-swap-chain-refresh-b7771295cad85a07e0db7e87afbc2adbbb21295b"
+          docker pull --platform linux/amd64 "$BASE" 2>&1 | tee h3-four-refs-reports/base-pull.log
+          REF=$(docker image inspect "$BASE" --format '{{index .RepoDigests 0}}')
+          [[ "$REF" == "$IMAGE"@sha256:* ]]
+          [[ "${REF##*@sha256:}" =~ ^[0-9a-f]{64}$ ]]
+          echo "image=$REF" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$REF" > h3-four-refs-reports/base-image-reference.txt
+          docker image inspect "$BASE" > h3-four-refs-reports/base-image-inspect.json
+      - name: Build the isolated four-reference image without publishing
+        uses: docker/build-push-action@v6
+        with:
+          context: ./h3_four_refs
+          file: ./h3_four_refs/Dockerfile
+          platforms: linux/amd64
+          build-args: |
+            BASE_IMAGE=${{ steps.base.outputs.image }}
+          tags: h3-four-refs-check:local
+          load: true
+          push: false
+          provenance: false
+      - name: Check actual patched worker jobs, recovery and fresh-volume startup
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint python -e OMP_NUM_THREADS=2 \
+            -v "$PWD/h3-four-refs-reports:/checks" h3-four-refs-check:local \
+            /opt/h3-four-refs/checks/check_installed.py --report /checks/four-reference-contracts.json \
+            2>&1 | tee h3-four-refs-reports/installed-checks.log
+      - name: Check actual ComfyUI registration and Relay socket contracts
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint python -e OMP_NUM_THREADS=2 \
+            -v "$PWD/h3-four-refs-reports:/checks" h3-four-refs-check:local \
+            -m swapkit.chain_refresh_check --schema --report /checks/installed-schema.json \
+            2>&1 | tee h3-four-refs-reports/schema.log
+      - name: Retain the inherited media and restart-recovery gates
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint python -e OMP_NUM_THREADS=2 \
+            -v "$PWD/h3-four-refs-reports:/checks" h3-four-refs-check:local \
+            -m swapkit.chain_refresh_check --media --report /checks/media-regression.json \
+            2>&1 | tee h3-four-refs-reports/media.log
+          docker run --rm --entrypoint python -e OMP_NUM_THREADS=2 h3-four-refs-check:local \
+            -m swapkit.user_path_smoke 2>&1 | tee h3-four-refs-reports/workflow-recovery.log
+          docker run --rm --entrypoint python -e OMP_NUM_THREADS=2 h3-four-refs-check:local \
+            -m swapkit.preview_assets --smoke 2>&1 | tee h3-four-refs-reports/tiny-preview.log
+      - name: Export the new and inherited provenance
+        run: |
+          set -euo pipefail
+          CID=$(docker create h3-four-refs-check:local)
+          trap 'docker rm -f "$CID" >/dev/null 2>&1 || true' EXIT
+          for NAME in four-reference-build.json four-reference-workflow.json pins.json \
+            chain-refresh-source.json chain-refresh-build.json precision-profile.json workflows; do
+            docker cp "$CID:/opt/h3-swap/$NAME" h3-four-refs-reports/
+          done
+      - name: Publish only after all required checks pass
+        env:
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          IMAGE="ghcr.io/${REPOSITORY,,}"
+          UNIQUE="$IMAGE:h3-swap-four-refs-$COMMIT"
+          docker tag h3-four-refs-check:local "$UNIQUE"
+          docker tag h3-four-refs-check:local "$IMAGE:h3-swap-four-refs"
+          docker push "$UNIQUE"
+          docker push "$IMAGE:h3-swap-four-refs"
+          REF=$(docker image inspect "$UNIQUE" --format '{{index .RepoDigests 0}}')
+          [[ "$REF" == "$IMAGE"@sha256:* ]]
+          printf '%s\n' "$REF" > h3-four-refs-reports/image-reference.txt
+          {
+            echo '## H3 Four Reference Chain'
+            echo 'Use this exact container image in RunPod:'
+            echo '```text'
+            echo "$REF"
+            echo '```'
+            echo 'Keep the working A100 80GB /workspace volume and environment settings.'
+            echo 'HTTP 8188 only. Username workbench. Password variable WB_PASSWORD.'
+            echo 'Workflows > H3_Character_Replacement_2026-12-25.1_ECONOMY > 03_Four_Reference_Continuation_Chain.'
+            echo 'Image 1: Face reference. Images 2-4: Additional reference of the character.'
+            echo 'Queue once. Review and approve at /_swap/chain. Use a NEW run name.'
+            echo 'First-frame pixel locking and native 4K generation are not added.'
+            echo 'Old images and single-reference workflows are unchanged.'
+            echo 'CPU checks passed. Four-reference GPU inference and memory use are not certified.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload diagnostic logs and image reference
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h3-four-reference-chain-build
+          path: h3-four-refs-reports/
+          if-no-files-found: warn
