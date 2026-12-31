@@ -1,0 +1,285 @@
+{
+  "10": {
+    "class_type": "H3A40Settings",
+    "inputs": {
+      "engine": "MiniMax H3",
+      "precision": "INT8 HQ",
+      "mode": "Photos only",
+      "aspect_ratio": "2:3",
+      "output_megapixels": 4.0,
+      "photo_cap_megapixels": 2.0,
+      "reference_size": "match",
+      "video_strategy": "Auto",
+      "standard_steps": 50,
+      "eros_steps": 8,
+      "protect_background": false
+    },
+    "_meta": {
+      "title": "QUALITY / A40 MEMORY CONTROLS"
+    }
+  },
+  "1": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 1 | PRIMARY FACE (required)"
+    }
+  },
+  "2": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 2 | ADDITIONAL REFERENCE (required*)"
+    }
+  },
+  "3": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 3 | ADDITIONAL REFERENCE"
+    }
+  },
+  "4": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 4 | ADDITIONAL REFERENCE"
+    }
+  },
+  "5": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 5 | ADDITIONAL REFERENCE"
+    }
+  },
+  "6": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 6 | ADDITIONAL REFERENCE"
+    }
+  },
+  "7": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 7 | ADDITIONAL REFERENCE"
+    }
+  },
+  "8": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 8 | ADDITIONAL REFERENCE"
+    }
+  },
+  "9": {
+    "class_type": "H3StudioOptionalImage",
+    "inputs": {
+      "image": "(none)",
+      "enabled": true
+    },
+    "_meta": {
+      "title": "PHOTO 9 | ADDITIONAL REFERENCE"
+    }
+  },
+  "12": {
+    "class_type": "H3A40Plan",
+    "inputs": {
+      "prompt": "subject_definitions:\nAll active pictures are references of the same person. <Picture 1> is the primary facial identity reference. Use the additional pictures for consistent visible details, alternate angles, hair and body proportions.\n\nCreate a realistic front-facing photograph of this person, with natural expression, relaxed posture, simple neutral lighting and a plain background. Preserve visible clothing and distinctive features unless requested otherwise. Do not invent obscured details or blend different identities. No text, numbers or watermarks.",
+      "config": [
+        "10",
+        0
+      ],
+      "reference_1": [
+        "1",
+        0
+      ],
+      "reference_2": [
+        "2",
+        0
+      ],
+      "reference_3": [
+        "3",
+        0
+      ],
+      "reference_4": [
+        "4",
+        0
+      ],
+      "reference_5": [
+        "5",
+        0
+      ],
+      "reference_6": [
+        "6",
+        0
+      ],
+      "reference_7": [
+        "7",
+        0
+      ],
+      "reference_8": [
+        "8",
+        0
+      ],
+      "reference_9": [
+        "9",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "PROMPT / REFERENCE MAPPING"
+    }
+  },
+  "13": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "12",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "INPUT PREVIEW | CHECK IDENTITY AND CROP"
+    }
+  },
+  "14": {
+    "class_type": "H3A40Audit",
+    "inputs": {
+      "report": [
+        "12",
+        2
+      ],
+      "save_report": false
+    },
+    "_meta": {
+      "title": "REFERENCE REPORT | EFFECTIVE SIZES AND TAGS"
+    }
+  },
+  "19": {
+    "class_type": "H3A40Encode",
+    "inputs": {
+      "plan": [
+        "12",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "NATIVE REFERENCE ENCODING | CACHED"
+    }
+  },
+  "20": {
+    "class_type": "H3A40Audit",
+    "inputs": {
+      "report": [
+        "19",
+        3
+      ],
+      "save_report": false
+    },
+    "_meta": {
+      "title": "ENCODING VRAM / ACTUAL VIDEO CANVAS"
+    }
+  },
+  "15": {
+    "class_type": "H3A40Render",
+    "inputs": {
+      "encoding_report": [
+        "19",
+        3
+      ],
+      "seed": 18071042,
+      "lora_1_enabled": false,
+      "lora_1_name": "(none)",
+      "lora_1_strength": 0.6,
+      "lora_1_family": "H3 video / Eros",
+      "lora_2_enabled": false,
+      "lora_2_name": "(none)",
+      "lora_2_strength": 0.6,
+      "lora_2_family": "H3 video / Eros",
+      "plan": [
+        "12",
+        0
+      ],
+      "conditioning": [
+        "19",
+        0
+      ],
+      "latent": [
+        "19",
+        1
+      ],
+      "vae": [
+        "19",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "GENERATE ONE STILL | OPTIONAL LORAS"
+    }
+  },
+  "18": {
+    "class_type": "H3A40Audit",
+    "inputs": {
+      "report": [
+        "15",
+        2
+      ],
+      "save_report": true
+    },
+    "_meta": {
+      "title": "RENDER VRAM / TIMING / SAVED REPORT"
+    }
+  },
+  "16": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "H3_A40_Identity/Max_Photos",
+      "images": [
+        "15",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "FINAL PNG"
+    }
+  },
+  "17": {
+    "class_type": "PreviewImage",
+    "inputs": {
+      "images": [
+        "15",
+        1
+      ]
+    },
+    "_meta": {
+      "title": "REFERENCE / RESULT COMPARISON"
+    }
+  }
+}

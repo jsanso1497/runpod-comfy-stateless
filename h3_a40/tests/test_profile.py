@@ -64,7 +64,7 @@ class ProfileFiles(unittest.TestCase):
             with mock.patch.dict(sys.modules,{'folder_paths':fake}):
                 s=custom.H3A40Video.INPUT_TYPES()['required']
         self.assertEqual(s['native_video_megapixels'][1]['max'],1.)
-        self.assertEqual(s['duration_seconds'][1]['max'],6.)
+        self.assertEqual(s['duration_seconds'][1]['max'],10.)
         self.assertIn('2*1024**3',(P/'nodepack/media.py').read_text())
     def test_workflow_links_and_api(self):
         for profile in builder.PROFILES:

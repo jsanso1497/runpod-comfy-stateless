@@ -145,6 +145,18 @@ PROFILES=[
 ]
 
 
+# Identity Max: keep the seven existing profiles and add three dedicated graphs.
+from identity_max_workflows import PROFILES as IDENTITY_MAX_PROFILES, build_identity_max
+PROFILES.extend(IDENTITY_MAX_PROFILES)
+_build_original_profile = build
+
+
+def build(profile):
+    if profile.get('identity_max'):
+        return build_identity_max(profile, Graph)
+    return _build_original_profile(profile)
+
+
 def main():
     for directory in ('workflows','api_workflows'):(P/directory).mkdir(exist_ok=True)
     for profile in PROFILES:

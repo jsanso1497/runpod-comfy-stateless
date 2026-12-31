@@ -86,7 +86,7 @@ class H3A40Video:
         return {'required': {'config':('H3A40_CONFIG',), 'file':([NONE]+names,),
             'enabled':('BOOLEAN',{'default':True}),
             'start_seconds':('FLOAT',{'default':0.,'min':0.,'max':86400.,'step':.1}),
-            'duration_seconds':('FLOAT',{'default':3.1,'min':.25,'max':6.,'step':.1}),
+            'duration_seconds':('FLOAT',{'default':3.1,'min':.25,'max':10.,'step':.1}),
             'native_video_megapixels':('FLOAT',{'default':1.,'min':.1,'max':1.,'step':.1}),
             'keyframe_megapixels':('FLOAT',{'default':2.5,'min':.25,'max':8.,'step':.25}),
             'keyframe_count':('INT',{'default':4,'min':1,'max':8}),
@@ -118,7 +118,8 @@ class H3A40Video:
         prepared=extract(path,start_seconds,duration_seconds,
             use_frames(config['engine'],config['video_strategy']),native_video_megapixels,
             keyframe_megapixels,keyframe_count,keyframe_times,
-            (crop_left_percent,crop_top_percent,crop_right_percent,crop_bottom_percent))
+            (crop_left_percent,crop_top_percent,crop_right_percent,crop_bottom_percent),
+            fit_decoded_budget=config['mode'] in ('Video only','Video + photos'))
         return (prepared,)
 
 
@@ -217,6 +218,10 @@ class H3A40Encode:
         import comfy.model_management as mm
         from comfy_extras.nodes_minimax_h3 import MiniMaxH3ReferenceToVideo, adapt_canvas
         began = time.perf_counter()
+        encoding_gpu = None
+        if torch.cuda.is_available():
+            torch.cuda.synchronize()
+            torch.cuda.reset_peak_memory_stats()
         keys = []
         for folder, name in zip(('text_encoders', 'vae'), plan['models'][1:]):
             path = Path(folder_paths.get_full_path_or_raise(folder, name))
@@ -238,6 +243,11 @@ class H3A40Encode:
         latent = node_call('FizgigH3StillLatent', width=plan['width'], height=plan['height'], batch_size=1)[0]
         if torch.cuda.is_available():
             torch.cuda.synchronize()
+        if torch.cuda.is_available():
+            encoding_gpu = dict(name=torch.cuda.get_device_name(),
+                total_bytes=torch.cuda.get_device_properties(0).total_memory,
+                peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                peak_reserved_bytes=torch.cuda.max_memory_reserved())
         # Encoding is complete: make room for the diffusion model. No lower-precision
         # model substitution and no approximate attention/denoising cache.
         mm.unload_all_models()
@@ -253,6 +263,7 @@ class H3A40Encode:
                                      stock_conditioning_size=[cw,ch], native_canvas_override=False))
         report = dict(version=VERSION, encoding_seconds=time.perf_counter()-began,
                       video=video_report, encoder=plan['models'][1], vae=plan['models'][2],
+                      gpu=encoding_gpu, gpu_measurement='PyTorch peaks for the original encode execution; reused when cached.',
                       conditioning_cache='Normal ComfyUI execution cache. Reused when encode inputs are unchanged, including seed-only reruns. Not persistent across restart.',
                       gpu_inference_qualification=False)
         return cond, latent, self.vae, json.dumps(report,indent=2)

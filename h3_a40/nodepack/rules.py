@@ -6,7 +6,7 @@ import re
 VERSION = '2026-11-13.a40.1'
 ENGINES = ['MiniMax H3', 'Eros Beta 7 Fix1']
 PRECISIONS = ['INT8 HQ']
-MODES = ['Auto', 'References', 'Replace person']
+MODES = ['Auto', 'References', 'Replace person', 'Video only', 'Photos only', 'Video + photos']
 ASPECTS = ['1:1', '2:3', '3:2', '4:5', '5:4', '9:16', '16:9', '3:4', '4:3']
 NONE = '(none)'
 
@@ -18,6 +18,24 @@ def dimensions(width, height, megapixels, down_only=False):
     if down_only:
         scale = min(1., scale)
     return tuple(max(32, int(round(v * scale / 32)) * 32) for v in (width, height))
+
+
+def fit_native_dimensions(width, height, megapixels, frame_count):
+    """Keep 32-aligned native input under 90% of the existing 2 GiB decoded-pixel cap."""
+    if frame_count < 5:
+        raise ValueError('At least five frames are required for a native H3 video reference.')
+    budget = 2*1024**3*9//10
+    max_pixels = budget // (frame_count * 3 * 4)
+    w,h = dimensions(width,height,megapixels,down_only=True)
+    if w*h <= max_pixels:
+        return w,h
+    cap = min(megapixels, max_pixels/(1024**2))
+    while cap >= .1:
+        w,h = dimensions(width,height,cap,down_only=True)
+        if w*h <= max_pixels:
+            return w,h
+        cap *= .95
+    raise ValueError('Cannot fit this native video within the decoded-pixel budget. Shorten the clip or crop the source.')
 
 
 def crop_box(width, height, left=0., top=0., right=0., bottom=0.):
@@ -64,6 +82,18 @@ def resolve_mode(mode, photo_slots, has_video):
         raise ValueError('This focused profile uses References or Replace person.')
     if not photo_slots and not has_video:
         raise ValueError('Add a video or at least one photo. This A40 profile is reference-to-still, not text-only.')
+    if mode == 'Video only':
+        if not has_video or photo_slots:
+            raise ValueError('Video only requires one enabled video and no photos.')
+        return 'References'
+    if mode == 'Photos only':
+        if has_video or len(photo_slots) < 2 or 1 not in photo_slots:
+            raise ValueError('Photos only requires primary face photo slot 1 plus at least one additional photo, with no video.')
+        return 'References'
+    if mode == 'Video + photos':
+        if not has_video or 1 not in photo_slots:
+            raise ValueError('Video + photos requires an enabled video and primary face photo slot 1.')
+        return 'References'
     selected = 'References' if mode == 'Auto' else mode
     if selected == 'Replace person' and (1 not in photo_slots or (len(photo_slots) < 2 and not has_video)):
         raise ValueError('Replacement needs the target in photo slot 1 plus an identity photo or video.')

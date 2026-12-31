@@ -1,0 +1,1019 @@
+{
+  "id": "20dd1555-8014-5273-9c95-b39ee0ae1d7b",
+  "revision": 0,
+  "last_node_id": 30,
+  "last_link_id": 22,
+  "nodes": [
+    {
+      "id": 10,
+      "type": "H3A40Settings",
+      "title": "QUALITY / A40 MEMORY CONTROLS",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        470,
+        420
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "config",
+          "type": "H3A40_CONFIG",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3A40Settings"
+      },
+      "widgets_values": [
+        "MiniMax H3",
+        "INT8 HQ",
+        "Photos only",
+        "2:3",
+        4.0,
+        2.0,
+        "match",
+        "Auto",
+        50,
+        8,
+        false
+      ]
+    },
+    {
+      "id": 1,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 1 | PRIMARY FACE (required)",
+      "pos": [
+        520,
+        0
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 2 | ADDITIONAL REFERENCE (required*)",
+      "pos": [
+        840,
+        0
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 3 | ADDITIONAL REFERENCE",
+      "pos": [
+        520,
+        280
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 4 | ADDITIONAL REFERENCE",
+      "pos": [
+        840,
+        280
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            5
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 5,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 5 | ADDITIONAL REFERENCE",
+      "pos": [
+        520,
+        560
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 6,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 6 | ADDITIONAL REFERENCE",
+      "pos": [
+        840,
+        560
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            7
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 7,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 7 | ADDITIONAL REFERENCE",
+      "pos": [
+        520,
+        840
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 8,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 8 | ADDITIONAL REFERENCE",
+      "pos": [
+        840,
+        840
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 9,
+      "type": "H3StudioOptionalImage",
+      "title": "PHOTO 9 | ADDITIONAL REFERENCE",
+      "pos": [
+        520,
+        1120
+      ],
+      "size": [
+        300,
+        250
+      ],
+      "flags": {
+        "collapsed": true
+      },
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "reference",
+          "type": "H3_STILL_REFERENCE",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3StudioOptionalImage"
+      },
+      "widgets_values": [
+        "(none)",
+        true,
+        "image"
+      ]
+    },
+    {
+      "id": 12,
+      "type": "H3A40Plan",
+      "title": "PROMPT / REFERENCE MAPPING",
+      "pos": [
+        1220,
+        0
+      ],
+      "size": [
+        540,
+        380
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "config",
+          "type": "H3A40_CONFIG",
+          "link": 1
+        },
+        {
+          "name": "reference_1",
+          "type": "H3_STILL_REFERENCE",
+          "link": 2
+        },
+        {
+          "name": "reference_2",
+          "type": "H3_STILL_REFERENCE",
+          "link": 3
+        },
+        {
+          "name": "reference_3",
+          "type": "H3_STILL_REFERENCE",
+          "link": 4
+        },
+        {
+          "name": "reference_4",
+          "type": "H3_STILL_REFERENCE",
+          "link": 5
+        },
+        {
+          "name": "reference_5",
+          "type": "H3_STILL_REFERENCE",
+          "link": 6
+        },
+        {
+          "name": "reference_6",
+          "type": "H3_STILL_REFERENCE",
+          "link": 7
+        },
+        {
+          "name": "reference_7",
+          "type": "H3_STILL_REFERENCE",
+          "link": 8
+        },
+        {
+          "name": "reference_8",
+          "type": "H3_STILL_REFERENCE",
+          "link": 9
+        },
+        {
+          "name": "reference_9",
+          "type": "H3_STILL_REFERENCE",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "plan",
+          "type": "H3A40_PLAN",
+          "links": [
+            13,
+            15
+          ]
+        },
+        {
+          "name": "actual_references",
+          "type": "IMAGE",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "reference_report",
+          "type": "STRING",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3A40Plan"
+      },
+      "widgets_values": [
+        "subject_definitions:\nAll active pictures are references of the same person. <Picture 1> is the primary facial identity reference. Use the additional pictures for consistent visible details, alternate angles, hair and body proportions.\n\nCreate a realistic front-facing photograph of this person, with natural expression, relaxed posture, simple neutral lighting and a plain background. Preserve visible clothing and distinctive features unless requested otherwise. Do not invent obscured details or blend different identities. No text, numbers or watermarks."
+      ]
+    },
+    {
+      "id": 13,
+      "type": "PreviewImage",
+      "title": "INPUT PREVIEW | CHECK IDENTITY AND CROP",
+      "pos": [
+        1220,
+        440
+      ],
+      "size": [
+        540,
+        440
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 11
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 14,
+      "type": "H3A40Audit",
+      "title": "REFERENCE REPORT | EFFECTIVE SIZES AND TAGS",
+      "pos": [
+        1220,
+        940
+      ],
+      "size": [
+        540,
+        260
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "report",
+          "type": "STRING",
+          "link": 12,
+          "widget": {
+            "name": "report"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "H3A40Audit"
+      },
+      "widgets_values": [
+        "",
+        false
+      ]
+    },
+    {
+      "id": 19,
+      "type": "H3A40Encode",
+      "title": "NATIVE REFERENCE ENCODING | CACHED",
+      "pos": [
+        1820,
+        0
+      ],
+      "size": [
+        470,
+        220
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "H3A40_PLAN",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "links": [
+            16
+          ]
+        },
+        {
+          "name": "single_frame_latent",
+          "type": "LATENT",
+          "links": [
+            17
+          ]
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "links": [
+            18
+          ]
+        },
+        {
+          "name": "encoding_report",
+          "type": "STRING",
+          "links": [
+            14,
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3A40Encode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 20,
+      "type": "H3A40Audit",
+      "title": "ENCODING VRAM / ACTUAL VIDEO CANVAS",
+      "pos": [
+        1820,
+        280
+      ],
+      "size": [
+        470,
+        400
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "report",
+          "type": "STRING",
+          "link": 14,
+          "widget": {
+            "name": "report"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "H3A40Audit"
+      },
+      "widgets_values": [
+        "",
+        false
+      ]
+    },
+    {
+      "id": 15,
+      "type": "H3A40Render",
+      "title": "GENERATE ONE STILL | OPTIONAL LORAS",
+      "pos": [
+        2350,
+        0
+      ],
+      "size": [
+        480,
+        430
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "H3A40_PLAN",
+          "link": 15
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 16
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 17
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 18
+        },
+        {
+          "name": "encoding_report",
+          "type": "STRING",
+          "link": 19,
+          "widget": {
+            "name": "encoding_report"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "final_image",
+          "type": "IMAGE",
+          "links": [
+            21
+          ]
+        },
+        {
+          "name": "reference_left_result_right",
+          "type": "IMAGE",
+          "links": [
+            22
+          ]
+        },
+        {
+          "name": "run_report",
+          "type": "STRING",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "H3A40Render"
+      },
+      "widgets_values": [
+        "",
+        18071042,
+        "fixed",
+        false,
+        "(none)",
+        0.6,
+        "H3 video / Eros",
+        false,
+        "(none)",
+        0.6,
+        "H3 video / Eros"
+      ]
+    },
+    {
+      "id": 18,
+      "type": "H3A40Audit",
+      "title": "RENDER VRAM / TIMING / SAVED REPORT",
+      "pos": [
+        2350,
+        490
+      ],
+      "size": [
+        480,
+        450
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "report",
+          "type": "STRING",
+          "link": 20,
+          "widget": {
+            "name": "report"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "H3A40Audit"
+      },
+      "widgets_values": [
+        "",
+        true
+      ]
+    },
+    {
+      "id": 16,
+      "type": "SaveImage",
+      "title": "FINAL PNG",
+      "pos": [
+        2890,
+        0
+      ],
+      "size": [
+        540,
+        570
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 21
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "H3_A40_Identity/Max_Photos"
+      ]
+    },
+    {
+      "id": 17,
+      "type": "PreviewImage",
+      "title": "REFERENCE / RESULT COMPARISON",
+      "pos": [
+        2890,
+        630
+      ],
+      "size": [
+        540,
+        460
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 22
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 30,
+      "type": "Note",
+      "title": "READ FIRST | HIGH-WORKLOAD TEST PROFILE",
+      "pos": [
+        0,
+        1450
+      ],
+      "size": [
+        1120,
+        480
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "Note"
+      },
+      "widgets_values": [
+        "H3 A40 IDENTITY MAX | 2026-12-30\n\nStarting settings are high-workload proposals, not A40 benchmarks. Output is adjustable from 0.25 to 4 MP. Start with the shipped settings; increase only after inspecting encoding and rendering peak VRAM. Keep the model/seed/prompt fixed for comparisons. One still, batch 1. INT8 HQ diffusion and 32B encoder, FP16 VAE.\nStandard H3: 50 steps, ER-SDE/simple. Eros: baked 8-step Turbo, Euler/simple, 12/3 shift. No extra Turbo.\nFor video: 5.2 s at 1 MP reference cap starts near 124 frames. Up to 10 s is available. The native clip is trimmed to the H3 17*n+5 frame grid; long clips automatically fit a 90% margin of the existing 2 GiB decoded-pixel guard. See the report for actual frames and resolution. This is a CPU tensor guard, not a GPU memory guarantee. Auto = native video; Keyframes for all engines is an optional lower-cost fallback, not the same conditioning.\nFor photos: slot 1 is the primary face. Photos-only requires slot 1 plus at least one additional active photo (*not necessarily slot 2). Hybrid requires slot 1 and video. Fill slots with useful views of the same person. Start with 2-4 photos for photos-only, 1-2 for hybrid. All connected active inputs are used; no silent dropping. Match reference sizing bounds each photo by output area.\nIf OOM: first reduce output MP by 0.5, then reduce excess reference count or video MP/duration. No automatic retry, model substitution, or guarantee of exact likeness. Review generated details against the original media. Use models and reference media only with applicable authorization."
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      10,
+      0,
+      12,
+      0,
+      "H3A40_CONFIG"
+    ],
+    [
+      2,
+      1,
+      0,
+      12,
+      1,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      3,
+      2,
+      0,
+      12,
+      2,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      4,
+      3,
+      0,
+      12,
+      3,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      5,
+      4,
+      0,
+      12,
+      4,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      6,
+      5,
+      0,
+      12,
+      5,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      7,
+      6,
+      0,
+      12,
+      6,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      8,
+      7,
+      0,
+      12,
+      7,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      9,
+      8,
+      0,
+      12,
+      8,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      10,
+      9,
+      0,
+      12,
+      9,
+      "H3_STILL_REFERENCE"
+    ],
+    [
+      11,
+      12,
+      1,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      12,
+      12,
+      2,
+      14,
+      0,
+      "STRING"
+    ],
+    [
+      13,
+      12,
+      0,
+      19,
+      0,
+      "H3A40_PLAN"
+    ],
+    [
+      14,
+      19,
+      3,
+      20,
+      0,
+      "STRING"
+    ],
+    [
+      15,
+      12,
+      0,
+      15,
+      0,
+      "H3A40_PLAN"
+    ],
+    [
+      16,
+      19,
+      0,
+      15,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      17,
+      19,
+      1,
+      15,
+      2,
+      "LATENT"
+    ],
+    [
+      18,
+      19,
+      2,
+      15,
+      3,
+      "VAE"
+    ],
+    [
+      19,
+      19,
+      3,
+      15,
+      4,
+      "STRING"
+    ],
+    [
+      20,
+      15,
+      2,
+      18,
+      0,
+      "STRING"
+    ],
+    [
+      21,
+      15,
+      0,
+      16,
+      0,
+      "IMAGE"
+    ],
+    [
+      22,
+      15,
+      1,
+      17,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "version": 0.4,
+  "extra": {
+    "ds": {
+      "scale": 0.43,
+      "offset": [
+        40,
+        80
+      ]
+    },
+    "h3_video_studio": {
+      "version": "2026-11-13.a40.1",
+      "gpu_tested": false,
+      "prompt_enhancer": false
+    },
+    "h3_identity_max": {
+      "profile": "photos",
+      "version": "2026-12-30",
+      "gpu_tested": false
+    }
+  }
+}

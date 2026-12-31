@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 import subprocess
 import tempfile
-from .rules import crop_box, dimensions, frame_times
+from .rules import crop_box, dimensions, frame_times, fit_native_dimensions
 
 EXTENSIONS = {'.mp4', '.mov', '.mkv', '.webm', '.m4v', '.avi'}
 
@@ -41,7 +41,7 @@ def probe_video(path):
 
 
 def extract(path, start, duration, as_keyframes, native_mp=1., keyframe_mp=2.5,
-            count=4, explicit_times='', crop=(0., 0., 0., 0.)):
+            count=4, explicit_times='', crop=(0., 0., 0., 0.), fit_decoded_budget=False):
     import numpy as np
     import torch
     if not math.isfinite(start) or start < 0 or not math.isfinite(duration) or not .25 <= duration <= 15:
@@ -54,6 +54,10 @@ def extract(path, start, duration, as_keyframes, native_mp=1., keyframe_mp=2.5,
     x0, y0, x1, y1 = crop_box(width, height, *crop)
     area_mp = keyframe_mp if as_keyframes else min(native_mp, (768 * 1344) / (1024 ** 2))
     w, h = dimensions(x1 - x0, y1 - y0, area_mp, down_only=True)
+    requested_size = (w,h)
+    limit = min(360, int(duration * 24))
+    if not as_keyframes and fit_decoded_budget:
+        w,h = fit_native_dimensions(x1-x0,y1-y0,area_mp,limit)
     filters = 'crop=%d:%d:%d:%d,scale=%d:%d:flags=lanczos,setsar=1' % (x1-x0, y1-y0, x0, y0, w, h)
     base = ['ffmpeg', '-v', 'error', '-nostdin', '-threads', '2', '-filter_threads', '1',
             '-protocol_whitelist', 'file,pipe']
@@ -75,7 +79,6 @@ def extract(path, start, duration, as_keyframes, native_mp=1., keyframe_mp=2.5,
             decoded_size=[w,h], start_seconds=start, section_seconds=duration,
             timestamps_seconds=[round(start+t,6) for t in times], keyframe_count=len(times),
             source='Decoded directly from the original file, not from a reduced-resolution video preview.', audio='ignored'))
-    limit = min(360, int(duration * 24))
     if limit*w*h*3*4 > 2*1024**3:
         raise ValueError('Native clip would exceed 2 GiB of decoded pixels. Reduce the duration or video MP cap.')
     with tempfile.TemporaryDirectory(prefix='h3v-') as directory:
@@ -94,4 +97,7 @@ def extract(path, start, duration, as_keyframes, native_mp=1., keyframe_mp=2.5,
     return dict(frames=frames, keyframes=[], summary=dict(file=path.name, representation='native video',
         source_size=[width,height], crop=[x0,y0,x1,y1], decoded_size=[w,h], fps=24,
         start_seconds=start, requested_seconds=duration, reference_frames=kept,
-        used_seconds=kept/24., audio='ignored', note='Stock native video canvas; 17*n+5 frame grid; output is one still.'))
+        used_seconds=kept/24., audio='ignored', requested_native_megapixels=native_mp,
+        requested_decoded_size=list(requested_size), decoded_native_megapixels=w*h/(1024**2),
+        decoded_budget_fit=(w,h)!=requested_size, decoded_pixel_bytes=kept*w*h*3*4,
+        note='Stock native video canvas; 17*n+5 frame grid; output is one still.'))
